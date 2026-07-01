@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ledger — Smart Expense Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ============ AUTH SCREEN ============ -->
+  <section id="auth-screen" class="screen auth-screen">
+    <div class="ledger-card auth-card">
+      <div class="punch-row" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <header class="auth-header">
+        <p class="eyebrow">No. 01 — Account Access</p>
+        <h1>Ledger</h1>
+        <p class="tagline">Every rupee, dollar and coin — entered, ruled, totalled.</p>
+      </header>
+
+      <div class="tab-row" role="tablist">
+        <button class="tab-btn active" data-tab="login" role="tab">Log in</button>
+        <button class="tab-btn" data-tab="signup" role="tab">Open an account</button>
+      </div>
+
+      <!-- LOGIN -->
+      <form id="login-form" class="ledger-form" data-panel="login">
+        <label>Email
+          <input type="email" id="login-email" required placeholder="you@example.com" />
+        </label>
+        <label>Password
+          <input type="password" id="login-password" required placeholder="••••••••" />
+        </label>
+        <button type="submit" class="primary-btn">Enter ledger</button>
+        <p class="form-msg" id="login-msg"></p>
+      </form>
+
+      <!-- SIGNUP -->
+      <form id="signup-form" class="ledger-form hidden" data-panel="signup">
+        <label>Name
+          <input type="text" id="signup-name" required placeholder="Heramb" />
+        </label>
+        <label>Email
+          <input type="email" id="signup-email" required placeholder="you@example.com" />
+        </label>
+        <label>Password
+          <input type="password" id="signup-password" required placeholder="min. 8 characters" />
+        </label>
+        <button type="submit" class="primary-btn">Open account</button>
+        <p class="form-msg" id="signup-msg"></p>
+      </form>
+
+      <!-- CONFIRM -->
+      <form id="confirm-form" class="ledger-form hidden" data-panel="confirm">
+        <p class="confirm-copy">A verification code was posted to your email. Enter it below to activate the account.</p>
+        <label>Verification code
+          <input type="text" id="confirm-code" required placeholder="123456" />
+        </label>
+        <button type="submit" class="primary-btn">Verify &amp; activate</button>
+        <p class="form-msg" id="confirm-msg"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ APP SCREEN ============ -->
+  <section id="app-screen" class="screen app-screen hidden">
+    <header class="ledger-header">
+      <div class="brand">
+        <span class="eyebrow">Ledger</span>
+        <h1>Smart Expense Tracker</h1>
+      </div>
+      <div class="header-right">
+        <span id="user-email" class="user-email"></span>
+        <button id="logout-btn" class="ghost-btn">Sign out</button>
+      </div>
+    </header>
+
+    <main class="ledger-main">
+      <!-- Summary strip -->
+      <section class="summary-strip">
+        <div class="summary-card total-card">
+          <p class="eyebrow">Running total</p>
+          <p class="big-number" id="total-amount">0.00</p>
+          <p class="sub-label" id="total-count">0 entries</p>
+        </div>
+        <div class="summary-card">
+          <p class="eyebrow">Most expensive item</p>
+          <p class="top-item-title" id="top-item-title">—</p>
+          <p class="top-item-amount" id="top-item-amount">—</p>
+        </div>
+        <div class="summary-card category-card">
+          <p class="eyebrow">By category</p>
+          <div id="category-bars" class="category-bars"></div>
+        </div>
+      </section>
+
+      <!-- Entry + ledger -->
+      <section class="ledger-body">
+        <div class="ledger-card entry-card">
+          <p class="eyebrow">New entry</p>
+          <form id="expense-form" class="entry-form">
+            <label>Title
+              <input type="text" id="exp-title" required placeholder="Coffee, rent, textbook..." />
+            </label>
+            <div class="entry-row">
+              <label>Amount
+                <input type="number" id="exp-amount" required min="0.01" step="0.01" placeholder="0.00" />
+              </label>
+              <label>Category
+                <select id="exp-category">
+                  <option>Food</option>
+                  <option>Transport</option>
+                  <option>Rent</option>
+                  <option>Education</option>
+                  <option>Entertainment</option>
+                  <option>Health</option>
+                  <option>Subscriptions</option>
+                  <option>Other</option>
+                </select>
+              </label>
+            </div>
+            <label>Date
+              <input type="date" id="exp-date" />
+            </label>
+            <label>Note <span class="optional">(optional)</span>
+              <input type="text" id="exp-note" placeholder="e.g. split with roommate" />
+            </label>
+            <button type="submit" class="primary-btn">Post entry</button>
+            <p class="form-msg" id="expense-msg"></p>
+          </form>
+        </div>
+
+        <div class="ledger-card table-card">
+          <div class="table-head-row">
+            <p class="eyebrow">Entries</p>
+            <button id="refresh-btn" class="ghost-btn small">Refresh</button>
+          </div>
+          <div class="table-scroll">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Title</th>
+                  <th>Category</th>
+                  <th class="amount-col">Amount</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="expense-rows">
+                <tr class="empty-row"><td colspan="5">No entries yet. Post your first one on the left.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
